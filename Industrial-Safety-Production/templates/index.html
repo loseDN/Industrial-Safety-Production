@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>工业安全生产环境违规使用手机检测系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f4f8;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background-color: #1e90ff;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+        }
+
+        .image-section {
+            position: relative;
+            flex: 7; /* 70%宽度 */
+            background-color: #2a2a2a;
+            overflow: hidden;
+        }
+
+        #detectionImage {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .overlay-data {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .overlay-item {
+            margin: 5px 0;
+        }
+
+        .sidebar {
+            flex: 3; /* 30%宽度 */
+            background-color: #e0e7f0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .upload-section {
+            margin-bottom: 20px;
+        }
+
+        .sidebar-image {
+            width: 100%;
+            height: auto;
+        }
+
+        .data-panel h2 {
+            margin-top: 0;
+        }
+
+        .data-item {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background-color: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 20px;
+            background-color: #1e90ff;
+            text-align: right;
+            padding-right: 10px;
+            color: white;
+        }
+
+        .record-list {
+            margin-top: 20px;
+        }
+
+        .record-item {
+            padding: 10px;
+            background-color: #fff;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        footer {
+            background-color: #1e90ff;
+            color: white;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .footer-links a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        button {
+            background-color: #1e90ff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1669d1;
+        }
+
+        input[type="file"], input[type="date"] {
+            margin-bottom: 10px;
+        }
+
+        /* Popup styles */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #fff;
+            padding: 20px;
+            border: 2px solid #ff0000;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            text-align: center;
+            font-size: 18px;
+            color: #ff0000;
+        }
+
+        .popup button {
+            margin-top: 10px;
+            background-color: #ff0000;
+        }
+
+        .popup button:hover {
+            background-color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>工业安全生产环境违规使用手机检测系统</h1>
+            <p id="current-time">2025-08-28 09:51 CST</p>
+        </header>
+        <div class="main-content">
+            <div class="image-section">
+                <img id="detectionImage" src="https://via.placeholder.com/400x300" alt="检测图像">
+                <div class="overlay-data" id="overlayData">
+                    <div class="overlay-item">
+                        <span>检测目标</span>
+                        <span id="targetCount">0</span>
+                    </div>
+                    <div class="overlay-item">
+                        <span>置信度</span>
+                        <span id="confidence">0%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar">
+                <div class="upload-section">
+                    <h2>上传图像</h2>
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <input type="file" name="file" id="fileInput" accept="image/*">
+                        <button type="submit">上传并检测</button>
+                    </form>
+                </div>
+                <div class="data-panel">
+                    <h2>数据筛选</h2>
+                    <div class="data-item">
+                        <label>检测率</label>
+                        <div class="progress-bar">
+                            <div class="progress" id="progressBar" style="width: 0%;"></div>
+                        </div>
+                        <span id="detectionRate">0%</span>
+                    </div>
+                    <div class="data-item">
+                        <label>目标数量</label>
+                        <span id="objectCount">0</span>
+                    </div>
+                    <div class="data-item">
+                        <label>历史记录筛选</label>
+                        <input type="date" id="dateFilter" value="2025-08-28">
+                        <button onclick="filterRecords()">筛选</button>
+                    </div>
+                    <div class="record-list" id="recordList">
+                        <!-- Historical records will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer>
+            <div class="footer-links">
+                <a href="#">数据筛选</a>
+                <a href="#">检测记录</a>
+                <a href="#">记者中心</a>
+                <a href="#">监控视频</a>
+                <a href="/decision_support">决策支持</a>
+            </div>
+        </footer>
+    </div>
+    <div id="warningPopup" class="popup">
+        <p>警告：检测到使用手机的嫌疑！</p>
+        <button onclick="document.getElementById('warningPopup').style.display='none'">关闭</button>
+    </div>
+    <script>
+        // 实时更新时间（北京时间，CST UTC+8）
+        function updateTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit',
+                timeZone: 'Asia/Shanghai',
+                hour12: false
+            };
+            const timeString = now.toLocaleString('en-US', options).replace(/,/, '').replace(/\//g, '-') + ' CST';
+            document.getElementById('current-time').textContent = timeString;
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // 处理文件上传
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/detect', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.image) {
+                    document.getElementById('detectionImage').src = 'data:image/jpeg;base64,' + data.image;
+                    document.getElementById('targetCount').textContent = data.detection === 'Phone detected' ? '1' : '0';
+                    document.getElementById('confidence').textContent = data.confidence;
+                    document.getElementById('detectionRate').textContent = data.confidence;
+                    document.getElementById('objectCount').textContent = data.detection === 'Phone detected' ? '1' : '0';
+                    document.getElementById('progressBar').style.width = data.confidence.replace('%', '') + '%';
+
+                    // Show warning popup if phone is detected
+                    const popup = document.getElementById('warningPopup');
+                    if (data.alert) {
+                        popup.style.display = 'block';
+                    } else {
+                        popup.style.display = 'none';
+                    }
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+
+        // Filter historical records by date
+        function filterRecords() {
+            const date = document.getElementById('dateFilter').value;
+            fetch('/filter_records', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'date=' + date
+            })
+            .then(response => response.json())
+            .then(data => {
+                const recordList = document.getElementById('recordList');
+                recordList.innerHTML = '';
+                data.records.forEach(record => {
+                    const recordItem = document.createElement('div');
+                    recordItem.className = 'record-item';
+                    recordItem.innerHTML = `时间: ${record.time} | 检测结果: ${record.detection} | 置信度: ${record.confidence}`;
+                    recordList.appendChild(recordItem);
+                });
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        // Initial load with current date
+        window.onload = function() {
+            filterRecords();
+        };
+    </script>
+</body>
+</html>
